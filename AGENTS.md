@@ -273,3 +273,9 @@ If you materially change:
 then update the corresponding docs in `docs/` so future agents are not bootstrapping off stale assumptions.
 
 This repo is currently in an active planning-to-execution transition, so documentation drift is a real risk.
+
+<!-- SPECKIT START -->
+Current spec-kit plan: `specs/007-project-workbench/plan.md`.
+For Project Workbench implementation context, read that plan together with the
+feature spec and generated design artifacts in `specs/007-project-workbench/`.
+<!-- SPECKIT END -->
