@@ -1,5 +1,11 @@
 export {};
 
+import type {
+  InspectProjectFolderRequest,
+  InspectProjectFolderResult,
+  SelectProjectFolderResult,
+} from "./lib/project-workbench-types.ts";
+
 declare global {
   interface Window {
     desktopInfo?: {
@@ -51,6 +57,10 @@ declare global {
         ok: boolean;
         url: string;
       }>;
+      selectProjectFolder?: () => Promise<SelectProjectFolderResult>;
+      inspectProjectFolder?: (
+        payload: InspectProjectFolderRequest,
+      ) => Promise<InspectProjectFolderResult>;
     };
   }
 }

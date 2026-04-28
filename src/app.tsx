@@ -4,6 +4,8 @@ import { AvatarStatusPane, GatewayStatusIndicator } from "./components/AvatarSta
 import FileManager, { FileManagerProvider } from "./components/FileManager.tsx";
 import MediaBrowser from "./components/media-browser/MediaBrowser.tsx";
 import { PanelResizeHandle } from "./components/PanelResizeHandle.tsx";
+import { ProjectWorkbenchBar } from "./components/project-workbench/ProjectWorkbenchBar.tsx";
+import { ProjectWorkbenchPanel } from "./components/project-workbench/ProjectWorkbenchPanel.tsx";
 import SessionSidebar from "./components/SessionSidebar.tsx";
 import SettingsModal from "./components/SettingsModal.tsx";
 import NewSessionModal from "./components/NewSessionModal.tsx";
@@ -154,6 +156,7 @@ import {
 import { useDevicePairingController } from "./hooks/useDevicePairingController.ts";
 import { useDreamDiaryTimelineController } from "./hooks/useDreamDiaryTimelineController.ts";
 import { useRemoteImageResolver } from "./hooks/useRemoteImageResolver.ts";
+import { useProjectWorkbenchController } from "./hooks/useProjectWorkbenchController.ts";
 import { useStagedAttachments } from "./hooks/useStagedAttachments.ts";
 import { useThreadToolEventController } from "./hooks/useThreadToolEventController.ts";
 import { useThreadToolController } from "./hooks/useThreadToolController.ts";
@@ -5872,6 +5875,27 @@ export default function App() {
     });
   }, [connectionState.status, selectedSessionKey, sessionActivity, sessions]);
 
+  const handlePrepareProjectWorkbenchPrompt = useCallback((text: string) => {
+    switchView("chat");
+    setDraft((prev) => {
+      const next = prev.trim() ? `${prev.trimEnd()}\n\n${text}` : text;
+      const activeKey = selectedSessionRef.current;
+      if (activeKey) {
+        updateCacheField(activeKey, (cached) => ({
+          ...cached,
+          draft: next,
+        }));
+      }
+      return next;
+    });
+  }, [switchView]);
+
+  const projectWorkbenchController = useProjectWorkbenchController({
+    selectedSessionKey,
+    connected,
+    onPreparePrompt: handlePrepareProjectWorkbenchPrompt,
+  });
+
   const mediaBrowserSourceData = useMemo(() => {
     const normalizedSessionRows =
       Object.keys(allSessionRows).length > 0 ? Object.values(allSessionRows) : sessions;
@@ -5988,58 +6012,62 @@ export default function App() {
       <div className="main-shell">
         {activeView === "chat" ? (
           <div className={`chat-workstation-shell${dreamsVisible ? " is-dreams-open" : ""}`}>
-            <ChatView
-              sessionKey={selectedSessionKey}
-              messages={messages}
-              streamText={streamText}
-              thinking={thinking}
-              toolItems={toolItems}
-              draft={draft}
-              draftMediaReferences={draftMediaReferences}
-              onDraftChange={setDraft}
-              onRemoveDraftMediaReference={handleRemoveDraftMediaReference}
-              stagedAttachments={{
-                attachments,
-                replaceAttachments,
-                appendAttachments,
-                removeAttachment,
-                clearAttachments,
-              }}
-              onSend={() => void handleSend()}
-              onAbort={() => void handleSlashCommand("/abort")}
-              canAbort={Boolean(chatRunId)}
-              connected={connected}
-              connectionStatus={connectionState.status}
-              connectionRecoveryNotice={connectionRecoveryNotice}
-              interruptedRunBanner={activeInterruptedRunBanner}
-              backgroundSessionNotice={backgroundSessionNotice}
-              pendingApproval={activePendingApproval}
-              resolvingApprovalDecision={
-                activePendingApproval ? (resolvingApprovalIds[activePendingApproval.id] ?? null) : null
-              }
-              disabledReason={disabledReason}
-              sessionInfo={sessionInfo}
-              models={models}
-              uiSettings={uiSettings}
-              appearanceMode={uiSettings.appearanceMode}
-              onToggleAppearanceMode={handleToggleAppearanceMode}
-              canLoadOlder={canLoadMoreHistory}
-              loadingOlder={loadingOlderHistory}
-              isCurrentSessionLoading={isCurrentSessionLoading}
-              sessionTransitionState={transitionState}
-              onLoadOlder={() => void handleLoadOlderHistory()}
-              onRefreshSession={() => void handleRefreshCurrentSession()}
-              onResolveApproval={(approval, decision) => void handleResolvePendingApproval(approval, decision)}
-              onModelSelect={(model) => void handleSelectModel(model)}
-              onThinkingSelect={(level) => void handleSelectThinking(level)}
-              onCreateSession={() => setShowNewSession(true)}
-              onOpenSettings={() => setShowSettings(true)}
-              dreamsOpen={dreamsVisible}
-              onToggleDreams={() => setShowDreams((prev) => !prev)}
-              onOpenFiles={() => switchView("files")}
-              onResolveRemoteImage={resolveRemoteImage}
-              onCompact={() => void handleSlashCommand("/compact")}
-            />
+            <div className="project-chat-column">
+              <ProjectWorkbenchBar controller={projectWorkbenchController} />
+              <ChatView
+                sessionKey={selectedSessionKey}
+                messages={messages}
+                streamText={streamText}
+                thinking={thinking}
+                toolItems={toolItems}
+                draft={draft}
+                draftMediaReferences={draftMediaReferences}
+                onDraftChange={setDraft}
+                onRemoveDraftMediaReference={handleRemoveDraftMediaReference}
+                stagedAttachments={{
+                  attachments,
+                  replaceAttachments,
+                  appendAttachments,
+                  removeAttachment,
+                  clearAttachments,
+                }}
+                onSend={() => void handleSend()}
+                onAbort={() => void handleSlashCommand("/abort")}
+                canAbort={Boolean(chatRunId)}
+                connected={connected}
+                connectionStatus={connectionState.status}
+                connectionRecoveryNotice={connectionRecoveryNotice}
+                interruptedRunBanner={activeInterruptedRunBanner}
+                backgroundSessionNotice={backgroundSessionNotice}
+                pendingApproval={activePendingApproval}
+                resolvingApprovalDecision={
+                  activePendingApproval ? (resolvingApprovalIds[activePendingApproval.id] ?? null) : null
+                }
+                disabledReason={disabledReason}
+                sessionInfo={sessionInfo}
+                models={models}
+                uiSettings={uiSettings}
+                appearanceMode={uiSettings.appearanceMode}
+                onToggleAppearanceMode={handleToggleAppearanceMode}
+                canLoadOlder={canLoadMoreHistory}
+                loadingOlder={loadingOlderHistory}
+                isCurrentSessionLoading={isCurrentSessionLoading}
+                sessionTransitionState={transitionState}
+                onLoadOlder={() => void handleLoadOlderHistory()}
+                onRefreshSession={() => void handleRefreshCurrentSession()}
+                onResolveApproval={(approval, decision) => void handleResolvePendingApproval(approval, decision)}
+                onModelSelect={(model) => void handleSelectModel(model)}
+                onThinkingSelect={(level) => void handleSelectThinking(level)}
+                onCreateSession={() => setShowNewSession(true)}
+                onOpenSettings={() => setShowSettings(true)}
+                dreamsOpen={dreamsVisible}
+                onToggleDreams={() => setShowDreams((prev) => !prev)}
+                onOpenFiles={() => switchView("files")}
+                onResolveRemoteImage={resolveRemoteImage}
+                onCompact={() => void handleSlashCommand("/compact")}
+              />
+            </div>
+            <ProjectWorkbenchPanel controller={projectWorkbenchController} />
             {dreamsVisible ? (
               <>
                 <PanelResizeHandle

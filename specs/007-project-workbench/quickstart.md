@@ -55,6 +55,28 @@ node -c electron/preload.cjs
 4. Confirm symlinks and nested repositories are shown as references rather than
    scanned content.
 5. Bind a large project and confirm refresh does not freeze the chat UI.
+6. Confirm heavy or generated directories such as `.git/`, `node_modules/`,
+   `dist/`, `build/`, package caches, and hidden folders are not expanded into
+   context.
+
+## Representative Speckit Validation Corpus
+
+Use these cases when validating SC-003 artifact categorization:
+
+- Complete feature: `.specify/feature.json`, `spec.md`, `plan.md`, `tasks.md`,
+  `research.md`, `data-model.md`, `quickstart.md`, `contracts/`, and
+  `checklists/`.
+- Partial feature: `spec.md` exists but `plan.md` or `tasks.md` is missing.
+- Task-rich feature: `tasks.md` contains unchecked, checked, in-progress, and
+  blocked task rows.
+- Malformed feature: at least one artifact contains placeholder or invalid
+  content that should be surfaced as recoverable readiness state.
+- Large corpus: at least 200 direct `specs/*` feature directories so artifact
+  discovery can be checked against the stated performance target.
+
+Expected result: specs, plans, tasks, checklists, contracts, and related files
+are categorized by type, missing artifacts remain visible when useful, and the
+artifact limit is clear when reached.
 
 ## Speckit Discovery Flow
 
@@ -75,8 +97,10 @@ node -c electron/preload.cjs
    project and the requested action.
 4. Select an existing spec and confirm Clarify, Plan, and Tasks actions become
    recommended or enabled based on artifact state.
-5. Confirm Implement is visible as a future/disabled action unless the
-   implementation slice supports assisted runs.
+5. Select a task and confirm Implement prepares a visible assisted-run intent
+   without directly editing files.
+6. Disconnect OpenClaw and confirm chat-driven workflow actions are disabled
+   with a clear recovery state rather than disappearing.
 
 ## Failure And Recovery Flow
 
@@ -88,6 +112,19 @@ node -c electron/preload.cjs
    treating the folder as invalid.
 6. Bind a project with malformed Speckit artifacts and confirm the app surfaces
    warnings rather than crashing.
+7. Disconnect OpenClaw and confirm the bound project, artifact list, and local
+   snapshot remain visible while guided actions requiring chat intent are
+   disabled.
+
+## Performance Check
+
+Use a project with common bootstrap files, git state, and at least 200
+`specs/*` feature directories. Refresh Project Workbench and confirm:
+
+- the chat surface remains responsive during refresh
+- artifact discovery respects the configured artifact limit
+- generated/heavy directories are skipped
+- the user can still see loading, warning, and recovery states
 
 ## Out Of Scope For First Slice
 

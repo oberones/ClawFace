@@ -1,7 +1,8 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { app, nativeImage, protocol } = require("electron");
+const { app, BrowserWindow, dialog, nativeImage, protocol } = require("electron");
 const { createImageContextMenuHandler } = require("./ipc/image-context-menu.cjs");
+const { createProjectWorkbenchHandlers } = require("./ipc/project-workbench.cjs");
 const { registerDesktopIpcHandlers } = require("./ipc/register-desktop-ipc.cjs");
 const { createClawFsProtocolHandler } = require("./protocols/claw-fs.cjs");
 const {
@@ -209,6 +210,12 @@ registerDesktopIpcHandlers({
   }),
   setGatewayUrl: updateDesktopGatewayUrl,
   setFsServerUrl: updateDesktopFsServerUrl,
+  projectWorkbench: createProjectWorkbenchHandlers({
+    dialog,
+    BrowserWindow,
+    homeDir: app.getPath("home"),
+    getFsServerUrl: () => clawFsServerUrl,
+  }),
 });
 
 function hasLiveMainWindow() {

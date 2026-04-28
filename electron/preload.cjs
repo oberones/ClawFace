@@ -48,4 +48,6 @@ contextBridge.exposeInMainWorld("desktopInfo", {
   showImageContextMenu: (payload) => ipcRenderer.invoke("desktop:show-image-context-menu", payload),
   setGatewayUrl: (url) => ipcRenderer.invoke("desktop:set-gateway-url", url),
   setFsServerUrl: (url) => ipcRenderer.invoke("desktop:set-fs-server-url", url),
+  selectProjectFolder: () => ipcRenderer.invoke("desktop:project-workbench:select-folder"),
+  inspectProjectFolder: (payload) => ipcRenderer.invoke("desktop:project-workbench:inspect-folder", payload),
 });

@@ -247,6 +247,40 @@ Recommended future shape:
 - define typed renderer-side adapter(s) for desktop capabilities
 - avoid leaking Electron concerns throughout UI files
 
+### Project Workbench desktop boundary
+
+Project Workbench adds a dedicated desktop IPC slice rather than expanding
+`electron/main.cjs` inline:
+
+- `electron/ipc/project-workbench.cjs` owns native folder selection and bounded,
+  read-only project inspection.
+- `electron/ipc/register-desktop-ipc.cjs` registers narrow workbench channels.
+- `electron/preload.cjs` exposes `selectProjectFolder` and
+  `inspectProjectFolder` on the existing `window.desktopInfo` bridge.
+- Renderer code normalizes raw project, git, GitHub, and Speckit data in
+  `src/lib/project-workbench-*.ts` before UI rendering.
+
+This keeps local filesystem access on the Electron side while allowing the
+renderer to treat project state as typed domain data.
+
+### Project Workbench renderer boundary
+
+Project Workbench is intentionally mounted as a session-adjacent workbench
+surface, not inside `ChatView.tsx`.
+
+- `src/hooks/useProjectWorkbenchController.ts` owns binding persistence, refresh
+  state, active Speckit work selection, guided action intent, and visible
+  assisted-run state.
+- `src/components/project-workbench/` owns the bar, panel, context summary,
+  artifact list, guided actions, assisted-run activity, and GitHub linkage
+  presentation.
+- `src/app.tsx` composes the controller and surfaces beside the existing chat
+  shell. It should not parse project files, git state, or Speckit artifacts.
+
+Future autonomous editing or remote GitHub writes should extend this boundary
+with explicit confirmation and validation state rather than moving workbench
+logic into the chat thread component.
+
 ---
 
 ## 2.7 Electron main process

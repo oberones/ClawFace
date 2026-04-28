@@ -27,11 +27,11 @@ implementation and validation of each increment.
 
 **Purpose**: Establish the Project Workbench source layout and shared type surface.
 
-- [ ] T001 Create Project Workbench component directory at `src/components/project-workbench/`
-- [ ] T002 [P] Create empty Electron IPC module scaffold in `electron/ipc/project-workbench.cjs`
-- [ ] T003 [P] Create shared Project Workbench type module in `src/lib/project-workbench-types.ts`
-- [ ] T004 [P] Create controller hook scaffold in `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T005 [P] Create initial test files `tests/project-workbench-bindings.test.mjs`, `tests/project-workbench-git.test.mjs`, `tests/project-workbench-speckit.test.mjs`, and `tests/project-workbench-snapshot.test.mjs`
+- [X] T001 Create Project Workbench component directory at `src/components/project-workbench/`
+- [X] T002 [P] Create empty Electron IPC module scaffold in `electron/ipc/project-workbench.cjs`
+- [X] T003 [P] Create shared Project Workbench type module in `src/lib/project-workbench-types.ts`
+- [X] T004 [P] Create controller hook scaffold in `src/hooks/useProjectWorkbenchController.ts`
+- [X] T005 [P] Create initial test files `tests/project-workbench-bindings.test.mjs`, `tests/project-workbench-git.test.mjs`, `tests/project-workbench-speckit.test.mjs`, and `tests/project-workbench-snapshot.test.mjs`
 
 ---
 
@@ -41,11 +41,11 @@ implementation and validation of each increment.
 
 **Critical**: No user story work can begin until this phase is complete.
 
-- [ ] T006 Define ProjectBinding, WorkbenchSession, ProjectSnapshot, GitState, SpeckitArtifact, SpeckitTaskRef, GuidedWorkbenchAction, AssistedRun, ValidationResult, and GitHubLinkage types in `src/lib/project-workbench-types.ts`
-- [ ] T007 Define SelectProjectFolderResult, InspectProjectFolderRequest, and InspectProjectFolderResult renderer contract types in `src/lib/project-workbench-types.ts`
-- [ ] T008 Extend desktop bridge typing with `selectProjectFolder` and `inspectProjectFolder` in `src/desktop-info.d.ts`
-- [ ] T009 Add Project Workbench storage key constant and storage schema version in `src/lib/project-workbench-bindings.ts`
-- [ ] T010 Add shared Project Workbench status and empty-state CSS placeholders in `src/styles.css`
+- [X] T006 Define ProjectBinding, WorkbenchSession, ProjectSnapshot, GitState, SpeckitArtifact, SpeckitTaskRef, GuidedWorkbenchAction, AssistedRun, ValidationResult, and GitHubLinkage types in `src/lib/project-workbench-types.ts`
+- [X] T007 Define SelectProjectFolderResult, InspectProjectFolderRequest, and InspectProjectFolderResult renderer contract types in `src/lib/project-workbench-types.ts`
+- [X] T008 Extend desktop bridge typing with `selectProjectFolder` and `inspectProjectFolder` in `src/desktop-info.d.ts`
+- [X] T009 Add Project Workbench storage key constant and storage schema version in `src/lib/project-workbench-bindings.ts`
+- [X] T010 Add shared Project Workbench status and empty-state CSS placeholders in `src/styles.css`
 
 **Checkpoint**: Shared domain types and file layout are ready for user-story work.
 
@@ -59,20 +59,20 @@ implementation and validation of each increment.
 
 ### Tests for User Story 1
 
-- [ ] T011 [P] [US1] Add normalization tests for valid, malformed, missing, and multi-session binding records in `tests/project-workbench-bindings.test.mjs`
-- [ ] T012 [P] [US1] Add active work item persistence tests for single-active-item session bindings in `tests/project-workbench-bindings.test.mjs`
+- [X] T011 [P] [US1] Add normalization tests for valid, malformed, missing, and multi-session binding records in `tests/project-workbench-bindings.test.mjs`
+- [X] T012 [P] [US1] Add active work item persistence tests for single-active-item session bindings in `tests/project-workbench-bindings.test.mjs`
 
 ### Implementation for User Story 1
 
-- [ ] T013 [US1] Implement load/save/upsert/remove binding helpers in `src/lib/project-workbench-bindings.ts`
-- [ ] T014 [US1] Implement `selectProjectFolder` handler in `electron/ipc/project-workbench.cjs`
-- [ ] T015 [US1] Register Project Workbench IPC handlers from `electron/ipc/project-workbench.cjs` through `electron/ipc/register-desktop-ipc.cjs`
-- [ ] T016 [US1] Wire Project Workbench IPC registration into `electron/main.cjs`
-- [ ] T017 [US1] Expose `selectProjectFolder` through `electron/preload.cjs`
-- [ ] T018 [US1] Implement bind/unbind/replace project binding state in `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T019 [US1] Create `ProjectWorkbenchBar` for bound/unbound project identity in `src/components/project-workbench/ProjectWorkbenchBar.tsx`
-- [ ] T020 [US1] Mount the Project Workbench controller and bar for the selected session in `src/app.tsx`
-- [ ] T021 [US1] Style bound, unbound, missing, and action states for the workbench bar in `src/styles.css`
+- [X] T013 [US1] Implement load/save/upsert/remove binding helpers in `src/lib/project-workbench-bindings.ts`
+- [X] T014 [US1] Implement `selectProjectFolder` handler in `electron/ipc/project-workbench.cjs`
+- [X] T015 [US1] Register Project Workbench IPC handlers from `electron/ipc/project-workbench.cjs` through `electron/ipc/register-desktop-ipc.cjs`
+- [X] T016 [US1] Wire Project Workbench IPC registration into `electron/main.cjs`
+- [X] T017 [US1] Expose `selectProjectFolder` through `electron/preload.cjs`
+- [X] T018 [US1] Implement bind/unbind/replace project binding state in `src/hooks/useProjectWorkbenchController.ts`
+- [X] T019 [US1] Create `ProjectWorkbenchBar` for bound/unbound project identity in `src/components/project-workbench/ProjectWorkbenchBar.tsx`
+- [X] T020 [US1] Mount the Project Workbench controller and bar for the selected session in `src/app.tsx`
+- [X] T021 [US1] Style bound, unbound, missing, and action states for the workbench bar in `src/styles.css`
 
 **Checkpoint**: User Story 1 works independently and persists local project binding per session.
 
@@ -86,21 +86,21 @@ implementation and validation of each increment.
 
 ### Tests for User Story 2
 
-- [ ] T022 [P] [US2] Add git status normalization tests for branch, detached head, dirty, non-git, no-remote, and GitHub remote cases in `tests/project-workbench-git.test.mjs`
-- [ ] T023 [P] [US2] Add bounded snapshot normalization tests for bootstrap files, truncation flags, missing folders, symlink references, nested repository references, skipped heavy/generated directories, hidden files, and ignored content in `tests/project-workbench-snapshot.test.mjs`
+- [X] T022 [P] [US2] Add git status normalization tests for branch, detached head, dirty, non-git, no-remote, and GitHub remote cases in `tests/project-workbench-git.test.mjs`
+- [X] T023 [P] [US2] Add bounded snapshot normalization tests for bootstrap files, truncation flags, missing folders, symlink references, nested repository references, skipped heavy/generated directories, hidden files, and ignored content in `tests/project-workbench-snapshot.test.mjs`
 
 ### Implementation for User Story 2
 
-- [ ] T024 [US2] Implement git state normalization helpers in `src/lib/project-workbench-git.ts`
-- [ ] T025 [US2] Implement project snapshot normalization helpers in `src/lib/project-workbench-snapshot.ts`
-- [ ] T026 [US2] Implement bounded read-only folder inspection in `electron/ipc/project-workbench.cjs`
-- [ ] T027 [US2] Add read-only git inspection to `electron/ipc/project-workbench.cjs`
-- [ ] T028 [US2] Expose `inspectProjectFolder` through `electron/preload.cjs`
-- [ ] T029 [US2] Add refresh, loading, availability, and inspection error handling to `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T030 [US2] Create `ProjectContextSummary` in `src/components/project-workbench/ProjectContextSummary.tsx`
-- [ ] T031 [US2] Create `ProjectWorkbenchPanel` shell for context and future artifact sections in `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
-- [ ] T032 [US2] Mount the Project Workbench panel beside the chat shell from `src/app.tsx`
-- [ ] T033 [US2] Style the Project Workbench panel, context summary, warning states, and refresh affordances in `src/styles.css`
+- [X] T024 [US2] Implement git state normalization helpers in `src/lib/project-workbench-git.ts`
+- [X] T025 [US2] Implement project snapshot normalization helpers in `src/lib/project-workbench-snapshot.ts`
+- [X] T026 [US2] Implement bounded read-only folder inspection in `electron/ipc/project-workbench.cjs`
+- [X] T027 [US2] Add read-only git inspection to `electron/ipc/project-workbench.cjs`
+- [X] T028 [US2] Expose `inspectProjectFolder` through `electron/preload.cjs`
+- [X] T029 [US2] Add refresh, loading, availability, and inspection error handling to `src/hooks/useProjectWorkbenchController.ts`
+- [X] T030 [US2] Create `ProjectContextSummary` in `src/components/project-workbench/ProjectContextSummary.tsx`
+- [X] T031 [US2] Create `ProjectWorkbenchPanel` shell for context and future artifact sections in `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
+- [X] T032 [US2] Mount the Project Workbench panel beside the chat shell from `src/app.tsx`
+- [X] T033 [US2] Style the Project Workbench panel, context summary, warning states, and refresh affordances in `src/styles.css`
 
 **Checkpoint**: User Story 2 works independently for git, non-git, missing, and bounded-context projects.
 
@@ -114,18 +114,18 @@ implementation and validation of each increment.
 
 ### Tests for User Story 3
 
-- [ ] T034 [P] [US3] Add Speckit artifact discovery tests for `.specify/feature.json`, `specs/*`, missing artifacts, malformed artifacts, and artifact limits in `tests/project-workbench-speckit.test.mjs`
-- [ ] T035 [P] [US3] Add Speckit task reference parsing tests for todo, in-progress, done, blocked, and malformed task rows in `tests/project-workbench-speckit.test.mjs`
+- [X] T034 [P] [US3] Add Speckit artifact discovery tests for `.specify/feature.json`, `specs/*`, missing artifacts, malformed artifacts, and artifact limits in `tests/project-workbench-speckit.test.mjs`
+- [X] T035 [P] [US3] Add Speckit task reference parsing tests for todo, in-progress, done, blocked, and malformed task rows in `tests/project-workbench-speckit.test.mjs`
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Implement Speckit artifact and task normalization helpers in `src/lib/project-workbench-speckit.ts`
-- [ ] T037 [US3] Add bounded Speckit file discovery to `electron/ipc/project-workbench.cjs`
-- [ ] T038 [US3] Connect Speckit discovery output to project snapshot normalization in `src/lib/project-workbench-snapshot.ts`
-- [ ] T039 [US3] Add active work item selection and persistence to `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T040 [US3] Create `SpeckitArtifactList` in `src/components/project-workbench/SpeckitArtifactList.tsx`
-- [ ] T041 [US3] Render Speckit artifact list and no-Speckit states inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
-- [ ] T042 [US3] Style artifact readiness, missing-artifact, active-work, and no-Speckit states in `src/styles.css`
+- [X] T036 [US3] Implement Speckit artifact and task normalization helpers in `src/lib/project-workbench-speckit.ts`
+- [X] T037 [US3] Add bounded Speckit file discovery to `electron/ipc/project-workbench.cjs`
+- [X] T038 [US3] Connect Speckit discovery output to project snapshot normalization in `src/lib/project-workbench-snapshot.ts`
+- [X] T039 [US3] Add active work item selection and persistence to `src/hooks/useProjectWorkbenchController.ts`
+- [X] T040 [US3] Create `SpeckitArtifactList` in `src/components/project-workbench/SpeckitArtifactList.tsx`
+- [X] T041 [US3] Render Speckit artifact list and no-Speckit states inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
+- [X] T042 [US3] Style artifact readiness, missing-artifact, active-work, and no-Speckit states in `src/styles.css`
 
 **Checkpoint**: User Story 3 works independently for projects with complete, partial, and missing Speckit artifacts.
 
@@ -139,17 +139,17 @@ implementation and validation of each increment.
 
 ### Tests for User Story 4
 
-- [ ] T043 [P] [US4] Add guided action recommendation tests for no spec, draft spec, ready spec, existing tasks, quick-fix versus non-trivial request states, disconnected OpenClaw state, and disabled implement states in `tests/project-workbench-actions.test.mjs`
-- [ ] T044 [P] [US4] Add guided action prompt generation tests for project path, active artifact, active task, and missing active work in `tests/project-workbench-actions.test.mjs`
+- [X] T043 [P] [US4] Add guided action recommendation tests for no spec, draft spec, ready spec, existing tasks, quick-fix versus non-trivial request states, disconnected OpenClaw state, and disabled implement states in `tests/project-workbench-actions.test.mjs`
+- [X] T044 [P] [US4] Add guided action prompt generation tests for project path, active artifact, active task, and missing active work in `tests/project-workbench-actions.test.mjs`
 
 ### Implementation for User Story 4
 
-- [ ] T045 [US4] Implement guided action recommendation and prompt helpers, including quick-fix versus spec-first classification and disconnected-state behavior, in `src/lib/project-workbench-actions.ts`
-- [ ] T046 [US4] Add `startGuidedAction` and composer prompt preparation to `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T047 [US4] Create `SpeckitWorkflowActions` in `src/components/project-workbench/SpeckitWorkflowActions.tsx`
-- [ ] T048 [US4] Render guided Speckit workflow actions inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
-- [ ] T049 [US4] Wire guided action prompt preparation into draft state from `src/app.tsx`
-- [ ] T050 [US4] Style recommended, disabled, and future guided actions in `src/styles.css`
+- [X] T045 [US4] Implement guided action recommendation and prompt helpers, including quick-fix versus spec-first classification and disconnected-state behavior, in `src/lib/project-workbench-actions.ts`
+- [X] T046 [US4] Add `startGuidedAction` and composer prompt preparation to `src/hooks/useProjectWorkbenchController.ts`
+- [X] T047 [US4] Create `SpeckitWorkflowActions` in `src/components/project-workbench/SpeckitWorkflowActions.tsx`
+- [X] T048 [US4] Render guided Speckit workflow actions inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
+- [X] T049 [US4] Wire guided action prompt preparation into draft state from `src/app.tsx`
+- [X] T050 [US4] Style recommended, disabled, and future guided actions in `src/styles.css`
 
 **Checkpoint**: User Story 4 works independently as a guided Speckit workflow entry surface without local command execution.
 
@@ -163,17 +163,17 @@ implementation and validation of each increment.
 
 ### Tests for User Story 5
 
-- [ ] T051 [P] [US5] Add assisted run state transition tests for queued, running, waiting-approval, validating, succeeded, failed, cancelled, and excepted validation in `tests/project-workbench-runs.test.mjs`
-- [ ] T052 [P] [US5] Add validation source selection tests for task, spec, project guidance, user override, and no discovered validation in `tests/project-workbench-runs.test.mjs`
+- [X] T051 [P] [US5] Add assisted run state transition tests for queued, running, waiting-approval, validating, succeeded, failed, cancelled, and excepted validation in `tests/project-workbench-runs.test.mjs`
+- [X] T052 [P] [US5] Add validation source selection tests for task, spec, project guidance, user override, and no discovered validation in `tests/project-workbench-runs.test.mjs`
 
 ### Implementation for User Story 5
 
-- [ ] T053 [US5] Implement assisted run and validation state helpers in `src/lib/project-workbench-runs.ts`
-- [ ] T054 [US5] Add assisted run state and validation source selection to `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T055 [US5] Create `AssistedRunActivity` in `src/components/project-workbench/AssistedRunActivity.tsx`
-- [ ] T056 [US5] Render assisted run activity and validation status inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
-- [ ] T057 [US5] Add write-scope and confirmation copy for destructive, out-of-project, and remote actions in `src/components/project-workbench/AssistedRunActivity.tsx`
-- [ ] T058 [US5] Style assisted run, validation, touched-file, and confirmation states in `src/styles.css`
+- [X] T053 [US5] Implement assisted run and validation state helpers in `src/lib/project-workbench-runs.ts`
+- [X] T054 [US5] Add assisted run state and validation source selection to `src/hooks/useProjectWorkbenchController.ts`
+- [X] T055 [US5] Create `AssistedRunActivity` in `src/components/project-workbench/AssistedRunActivity.tsx`
+- [X] T056 [US5] Render assisted run activity and validation status inside `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
+- [X] T057 [US5] Add write-scope and confirmation copy for destructive, out-of-project, and remote actions in `src/components/project-workbench/AssistedRunActivity.tsx`
+- [X] T058 [US5] Style assisted run, validation, touched-file, and confirmation states in `src/styles.css`
 
 **Checkpoint**: User Story 5 works independently as a visible assisted-run shell without autonomous local editing.
 
@@ -187,17 +187,17 @@ implementation and validation of each increment.
 
 ### Tests for User Story 6
 
-- [ ] T059 [P] [US6] Add GitHub remote normalization tests for HTTPS, SSH, no remote, non-GitHub remote, and malformed remote URLs in `tests/project-workbench-github.test.mjs`
-- [ ] T060 [P] [US6] Add remote-write action gating tests for branch, issue, pull request, check, and comment actions in `tests/project-workbench-github.test.mjs`
+- [X] T059 [P] [US6] Add GitHub remote normalization tests for HTTPS, SSH, no remote, non-GitHub remote, and malformed remote URLs in `tests/project-workbench-github.test.mjs`
+- [X] T060 [P] [US6] Add remote-write action gating tests for branch, issue, pull request, check, and comment actions in `tests/project-workbench-github.test.mjs`
 
 ### Implementation for User Story 6
 
-- [ ] T061 [US6] Implement GitHub linkage normalization helpers in `src/lib/project-workbench-github.ts`
-- [ ] T062 [US6] Connect GitHub repository derivation to git summary output in `src/lib/project-workbench-git.ts`
-- [ ] T063 [US6] Add GitHub linkage state to `src/hooks/useProjectWorkbenchController.ts`
-- [ ] T064 [US6] Create `GitHubLinkagePanel` in `src/components/project-workbench/GitHubLinkagePanel.tsx`
-- [ ] T065 [US6] Render read-only GitHub linkage and disabled future remote actions in `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
-- [ ] T066 [US6] Style GitHub linkage, unavailable, and confirmation-required states in `src/styles.css`
+- [X] T061 [US6] Implement GitHub linkage normalization helpers in `src/lib/project-workbench-github.ts`
+- [X] T062 [US6] Connect GitHub repository derivation to git summary output in `src/lib/project-workbench-git.ts`
+- [X] T063 [US6] Add GitHub linkage state to `src/hooks/useProjectWorkbenchController.ts`
+- [X] T064 [US6] Create `GitHubLinkagePanel` in `src/components/project-workbench/GitHubLinkagePanel.tsx`
+- [X] T065 [US6] Render read-only GitHub linkage and disabled future remote actions in `src/components/project-workbench/ProjectWorkbenchPanel.tsx`
+- [X] T066 [US6] Style GitHub linkage, unavailable, and confirmation-required states in `src/styles.css`
 
 **Checkpoint**: User Story 6 works independently as a read-only GitHub workflow path with remote writes deferred.
 
@@ -207,15 +207,15 @@ implementation and validation of each increment.
 
 **Purpose**: Validate, document, and harden the Project Workbench slice.
 
-- [ ] T067 [P] Update Project Workbench manual validation notes in `specs/007-project-workbench/quickstart.md` with representative Speckit fixture cases, large-project/performance checks, and disconnected OpenClaw checks
-- [ ] T068 [P] Document the SC-003 representative validation corpus and expected artifact categorization cases in `specs/007-project-workbench/quickstart.md`
-- [ ] T069 [P] Add or update architecture notes for the Project Workbench boundary in `docs/ARCHITECTURE.md`
-- [ ] T070 Run `node -c electron/ipc/project-workbench.cjs` after Electron IPC edits
-- [ ] T071 Run `node -c electron/ipc/register-desktop-ipc.cjs` after Electron IPC registration edits
-- [ ] T072 Run `node -c electron/preload.cjs` after preload edits
-- [ ] T073 Run `make test-unit` via `Makefile` for focused helper regression coverage
-- [ ] T074 Run `make typecheck` via `Makefile`
-- [ ] T075 Run `make build` via `Makefile`
+- [X] T067 [P] Update Project Workbench manual validation notes in `specs/007-project-workbench/quickstart.md` with representative Speckit fixture cases, large-project/performance checks, and disconnected OpenClaw checks
+- [X] T068 [P] Document the SC-003 representative validation corpus and expected artifact categorization cases in `specs/007-project-workbench/quickstart.md`
+- [X] T069 [P] Add or update architecture notes for the Project Workbench boundary in `docs/ARCHITECTURE.md`
+- [X] T070 Run `node -c electron/ipc/project-workbench.cjs` after Electron IPC edits
+- [X] T071 Run `node -c electron/ipc/register-desktop-ipc.cjs` after Electron IPC registration edits
+- [X] T072 Run `node -c electron/preload.cjs` after preload edits
+- [X] T073 Run `make test-unit` via `Makefile` for focused helper regression coverage
+- [X] T074 Run `make typecheck` via `Makefile`
+- [X] T075 Run `make build` via `Makefile`
 - [ ] T076 Perform manual desktop validation from `specs/007-project-workbench/quickstart.md`
 
 ---

@@ -7,6 +7,7 @@ function registerDesktopIpcHandlers(params) {
     showImageContextMenu,
     setGatewayUrl,
     setFsServerUrl,
+    projectWorkbench,
   } = params || {};
 
   if (
@@ -47,6 +48,20 @@ function registerDesktopIpcHandlers(params) {
   ipcMain.handle("desktop:set-fs-server-url", (_event, rawUrl) => {
     return setFsServerUrl(rawUrl);
   });
+
+  if (
+    projectWorkbench &&
+    typeof projectWorkbench.selectProjectFolder === "function" &&
+    typeof projectWorkbench.inspectProjectFolder === "function"
+  ) {
+    ipcMain.handle("desktop:project-workbench:select-folder", (event) => {
+      return projectWorkbench.selectProjectFolder(event);
+    });
+
+    ipcMain.handle("desktop:project-workbench:inspect-folder", (event, payload) => {
+      return projectWorkbench.inspectProjectFolder(event, payload);
+    });
+  }
 }
 
 module.exports = {
