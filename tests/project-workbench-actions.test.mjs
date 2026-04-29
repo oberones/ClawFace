@@ -31,8 +31,12 @@ test("recommends spec-first flow for non-trivial work and keeps quick fixes ligh
     projectPath: "/tmp/project",
     artifacts: [],
     activeWorkItemId: null,
+    speckitInitialized: false,
+    initAvailable: true,
     requestText: "Build a new workflow integration",
   });
+  assert.equal(nonTrivial[0].id, "init");
+  assert.equal(nonTrivial.find((item) => item.id === "init").recommended, true);
   assert.equal(nonTrivial.find((item) => item.id === "specify").recommended, true);
 
   const quickFix = actions.buildGuidedWorkbenchActions({
@@ -41,6 +45,8 @@ test("recommends spec-first flow for non-trivial work and keeps quick fixes ligh
     projectPath: "/tmp/project",
     artifacts: [],
     activeWorkItemId: null,
+    speckitInitialized: false,
+    initAvailable: true,
     requestText: "Fix a typo",
   });
   assert.equal(quickFix.find((item) => item.id === "specify").recommended, false);
@@ -54,10 +60,30 @@ test("disconnected OpenClaw state disables chat-driven guided actions", () => {
     projectPath: "/tmp/project",
     artifacts: [artifact()],
     activeWorkItemId: null,
+    speckitInitialized: false,
+    initAvailable: true,
   });
 
+  assert.equal(result.find((item) => item.id === "init").enabled, true);
   assert.equal(result.find((item) => item.id === "specify").enabled, false);
   assert.match(result.find((item) => item.id === "specify").disabledReason, /Connect to OpenClaw/);
+});
+
+test("disables init after Spec Kit is initialized", () => {
+  const result = actions.buildGuidedWorkbenchActions({
+    connected: true,
+    status: "ready",
+    projectPath: "/tmp/project",
+    artifacts: [artifact()],
+    activeWorkItemId: null,
+    speckitInitialized: true,
+    initAvailable: true,
+  });
+
+  const init = result.find((item) => item.id === "init");
+  assert.equal(init.enabled, false);
+  assert.equal(init.recommended, false);
+  assert.match(init.disabledReason, /already initialized/);
 });
 
 test("guided action prompt names project and active artifact", () => {

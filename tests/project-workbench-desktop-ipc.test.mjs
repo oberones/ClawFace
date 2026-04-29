@@ -6,7 +6,10 @@ import test from "node:test";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { inspectProjectFolder } = require("../electron/ipc/project-workbench.cjs");
+const {
+  initSpeckitProject,
+  inspectProjectFolder,
+} = require("../electron/ipc/project-workbench.cjs");
 
 async function createFixture() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "clawface-workbench-"));
@@ -107,4 +110,84 @@ test("uses remote OpenClaw file roots when an fs server is configured", async (t
   assert.equal(result.ok, true);
   assert.equal(result.openClawAccess.matchedRoot.label, "Remote External");
   assert.match(result.openClawAccess.warning, /outside OpenClaw workspace/);
+});
+
+test("runs Spec Kit init with fixed command args in the bound project", async (t) => {
+  const fixture = await createFixture();
+  t.after(() => fs.rm(fixture.root, { recursive: true, force: true }));
+  const projectPath = path.join(fixture.workspaceDir, "init-project");
+  await fs.mkdir(projectPath, { recursive: true });
+  let captured = null;
+
+  const result = await initSpeckitProject({ path: projectPath }, {
+    homeDir: fixture.homeDir,
+    execFile(command, args, options, callback) {
+      captured = { command, args, options };
+      callback(null, "initialized", "");
+    },
+  });
+
+  assert.equal(result.ok, true);
+  assert.equal(result.cwd, projectPath);
+  assert.deepEqual(result.command, ["specify", "init", "--here", "--force", "--integration", "copilot"]);
+  assert.equal(captured.command, "specify");
+  assert.deepEqual(captured.args, ["init", "--here", "--force", "--integration", "copilot"]);
+  assert.equal(captured.options.cwd, projectPath);
+  assert.equal(captured.options.shell, false);
+});
+
+test("rejects Spec Kit init outside OpenClaw roots before spawning", async (t) => {
+  const fixture = await createFixture();
+  t.after(() => fs.rm(fixture.root, { recursive: true, force: true }));
+  const projectPath = path.join(fixture.root, "blocked-init-project");
+  await fs.mkdir(projectPath, { recursive: true });
+  let spawned = false;
+
+  const result = await initSpeckitProject({ path: projectPath }, {
+    homeDir: fixture.homeDir,
+    execFile(_command, _args, _options, callback) {
+      spawned = true;
+      callback(null, "", "");
+    },
+  });
+
+  assert.equal(result.ok, false);
+  assert.equal(spawned, false);
+  assert.match(result.error, /OpenClaw cannot access/);
+  assert.equal(result.exitCode, null);
+});
+
+test("normalizes Spec Kit init failures from missing executables and non-zero exits", async (t) => {
+  const fixture = await createFixture();
+  t.after(() => fs.rm(fixture.root, { recursive: true, force: true }));
+  const projectPath = path.join(fixture.workspaceDir, "failing-init-project");
+  await fs.mkdir(projectPath, { recursive: true });
+
+  const missing = await initSpeckitProject({ path: projectPath }, {
+    homeDir: fixture.homeDir,
+    execFile(_command, _args, _options, callback) {
+      const err = new Error("spawn specify ENOENT");
+      err.code = "ENOENT";
+      callback(err, "", "missing specify");
+    },
+  });
+
+  assert.equal(missing.ok, false);
+  assert.equal(missing.exitCode, null);
+  assert.match(missing.error, /ENOENT/);
+  assert.equal(missing.stderr, "missing specify");
+
+  const nonZero = await initSpeckitProject({ path: projectPath }, {
+    homeDir: fixture.homeDir,
+    execFile(_command, _args, _options, callback) {
+      const err = new Error("specify failed");
+      err.code = 2;
+      callback(err, "partial output", "bad init");
+    },
+  });
+
+  assert.equal(nonZero.ok, false);
+  assert.equal(nonZero.exitCode, 2);
+  assert.equal(nonZero.stdout, "partial output");
+  assert.equal(nonZero.stderr, "bad init");
 });

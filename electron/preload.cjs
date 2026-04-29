@@ -50,4 +50,5 @@ contextBridge.exposeInMainWorld("desktopInfo", {
   setFsServerUrl: (url) => ipcRenderer.invoke("desktop:set-fs-server-url", url),
   selectProjectFolder: () => ipcRenderer.invoke("desktop:project-workbench:select-folder"),
   inspectProjectFolder: (payload) => ipcRenderer.invoke("desktop:project-workbench:inspect-folder", payload),
+  initSpeckitProject: (payload) => ipcRenderer.invoke("desktop:project-workbench:init-speckit", payload),
 });

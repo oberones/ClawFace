@@ -1,10 +1,13 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { execFileSync } = require("node:child_process");
+const { execFile, execFileSync } = require("node:child_process");
 
 const DEFAULT_MAX_FILE_BYTES = 12 * 1024;
 const DEFAULT_MAX_ARTIFACTS = 200;
+const SPECKIT_INIT_COMMAND = ["specify", "init", "--here", "--force", "--integration", "copilot"];
+const SPECKIT_INIT_TIMEOUT_MS = 120000;
+const SPECKIT_INIT_MAX_BUFFER = 1024 * 1024;
 const HEAVY_ENTRY_NAMES = new Set([
   ".cache",
   ".git",
@@ -133,6 +136,16 @@ function normalizeFsServerUrl(options) {
     ? options.getFsServerUrl()
     : options?.fsServerUrl;
   return typeof rawUrl === "string" ? rawUrl.trim().replace(/\/+$/g, "") : "";
+}
+
+function normalizeCommandOutput(value) {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (Buffer.isBuffer(value)) {
+    return value.toString("utf8");
+  }
+  return value == null ? "" : String(value);
 }
 
 async function loadRemoteOpenClawRoots(fsServerUrl) {
@@ -525,6 +538,146 @@ function inspectReferences(projectPath) {
   return references;
 }
 
+function createInitSpeckitResult(params) {
+  return {
+    ok: params.ok,
+    projectPath: params.projectPath || "",
+    cwd: params.cwd || params.projectPath || "",
+    command: [...SPECKIT_INIT_COMMAND],
+    exitCode: typeof params.exitCode === "number" ? params.exitCode : null,
+    stdout: normalizeCommandOutput(params.stdout),
+    stderr: normalizeCommandOutput(params.stderr),
+    startedAt: params.startedAt,
+    completedAt: params.completedAt,
+    error: params.error || null,
+  };
+}
+
+function runSpecKitInitCommand(projectPath, options) {
+  const execFileImpl = typeof options?.execFile === "function" ? options.execFile : execFile;
+  const startedAt = Date.now();
+  return new Promise((resolve) => {
+    try {
+      execFileImpl(
+        SPECKIT_INIT_COMMAND[0],
+        SPECKIT_INIT_COMMAND.slice(1),
+        {
+          cwd: projectPath,
+          encoding: "utf8",
+          shell: false,
+          timeout: SPECKIT_INIT_TIMEOUT_MS,
+          maxBuffer: SPECKIT_INIT_MAX_BUFFER,
+        },
+        (err, stdout, stderr) => {
+          const completedAt = Date.now();
+          const exitCode = typeof err?.code === "number" ? err.code : err ? null : 0;
+          resolve(createInitSpeckitResult({
+            ok: !err && exitCode === 0,
+            projectPath,
+            cwd: projectPath,
+            exitCode,
+            stdout,
+            stderr,
+            startedAt,
+            completedAt,
+            error: err ? (err.message || String(err)) : null,
+          }));
+        },
+      );
+    } catch (err) {
+      resolve(createInitSpeckitResult({
+        ok: false,
+        projectPath,
+        cwd: projectPath,
+        exitCode: null,
+        stdout: "",
+        stderr: "",
+        startedAt,
+        completedAt: Date.now(),
+        error: err && err.message ? err.message : String(err),
+      }));
+    }
+  });
+}
+
+async function initSpeckitProject(payload, options = {}) {
+  const requestedPath = typeof payload?.path === "string" ? payload.path.trim() : "";
+  const projectPath = requestedPath ? path.resolve(requestedPath) : "";
+  const startedAt = Date.now();
+  if (!projectPath) {
+    return createInitSpeckitResult({
+      ok: false,
+      projectPath: "",
+      cwd: "",
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      startedAt,
+      completedAt: Date.now(),
+      error: "No project path was provided.",
+    });
+  }
+  let stat;
+  try {
+    stat = fs.statSync(projectPath);
+  } catch {
+    return createInitSpeckitResult({
+      ok: false,
+      projectPath,
+      cwd: projectPath,
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      startedAt,
+      completedAt: Date.now(),
+      error: "Project folder is missing.",
+    });
+  }
+  if (!stat.isDirectory()) {
+    return createInitSpeckitResult({
+      ok: false,
+      projectPath,
+      cwd: projectPath,
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      startedAt,
+      completedAt: Date.now(),
+      error: "Selected path is not a directory.",
+    });
+  }
+  try {
+    fs.accessSync(projectPath, fs.constants.R_OK | fs.constants.W_OK);
+  } catch {
+    return createInitSpeckitResult({
+      ok: false,
+      projectPath,
+      cwd: projectPath,
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      startedAt,
+      completedAt: Date.now(),
+      error: "Project folder is not readable and writable.",
+    });
+  }
+  const openClawAccess = await inspectOpenClawProjectAccess(projectPath, options);
+  if (!openClawAccess.accessible) {
+    return createInitSpeckitResult({
+      ok: false,
+      projectPath,
+      cwd: projectPath,
+      exitCode: null,
+      stdout: "",
+      stderr: "",
+      startedAt,
+      completedAt: Date.now(),
+      error: openClawAccess.error || "OpenClaw cannot access this project folder.",
+    });
+  }
+  return runSpecKitInitCommand(projectPath, options);
+}
+
 async function inspectProjectFolder(payload, options = {}) {
   const requestedPath = typeof payload?.path === "string" ? payload.path.trim() : "";
   const projectPath = requestedPath ? path.resolve(requestedPath) : "";
@@ -620,11 +773,19 @@ function createProjectWorkbenchHandlers(params) {
         getFsServerUrl,
       });
     },
+    initSpeckitProject(_event, payload) {
+      return initSpeckitProject(payload, {
+        homeDir,
+        workspaceDir,
+        getFsServerUrl,
+      });
+    },
   };
 }
 
 module.exports = {
   createProjectWorkbenchHandlers,
+  initSpeckitProject,
   inspectOpenClawProjectAccess,
   inspectProjectFolder,
   selectProjectFolder,

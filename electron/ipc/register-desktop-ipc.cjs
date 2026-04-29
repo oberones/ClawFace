@@ -52,7 +52,8 @@ function registerDesktopIpcHandlers(params) {
   if (
     projectWorkbench &&
     typeof projectWorkbench.selectProjectFolder === "function" &&
-    typeof projectWorkbench.inspectProjectFolder === "function"
+    typeof projectWorkbench.inspectProjectFolder === "function" &&
+    typeof projectWorkbench.initSpeckitProject === "function"
   ) {
     ipcMain.handle("desktop:project-workbench:select-folder", (event) => {
       return projectWorkbench.selectProjectFolder(event);
@@ -60,6 +61,10 @@ function registerDesktopIpcHandlers(params) {
 
     ipcMain.handle("desktop:project-workbench:inspect-folder", (event, payload) => {
       return projectWorkbench.inspectProjectFolder(event, payload);
+    });
+
+    ipcMain.handle("desktop:project-workbench:init-speckit", (event, payload) => {
+      return projectWorkbench.initSpeckitProject(event, payload);
     });
   }
 }

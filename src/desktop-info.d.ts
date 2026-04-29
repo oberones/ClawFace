@@ -1,6 +1,8 @@
 export {};
 
 import type {
+  InitSpeckitProjectRequest,
+  InitSpeckitProjectResult,
   InspectProjectFolderRequest,
   InspectProjectFolderResult,
   SelectProjectFolderResult,
@@ -61,6 +63,9 @@ declare global {
       inspectProjectFolder?: (
         payload: InspectProjectFolderRequest,
       ) => Promise<InspectProjectFolderResult>;
+      initSpeckitProject?: (
+        payload: InitSpeckitProjectRequest,
+      ) => Promise<InitSpeckitProjectResult>;
     };
   }
 }

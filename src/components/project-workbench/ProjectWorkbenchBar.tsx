@@ -9,6 +9,7 @@ function statusLabel(status: ProjectWorkbenchController["viewModel"]["status"]):
   if (status === "unavailable") return "Desktop required";
   if (status === "unbound") return "No project";
   if (status === "binding") return "Binding";
+  if (status === "initializing") return "Initializing";
   if (status === "refreshing") return "Refreshing";
   if (status === "missing") return "Missing";
   if (status === "unreadable") return "Unreadable";
@@ -20,7 +21,10 @@ export function ProjectWorkbenchBar({ controller }: ProjectWorkbenchBarProps) {
   const { viewModel } = controller;
   const bound = Boolean(viewModel.projectPath);
   const git = viewModel.gitSummary;
-  const busy = viewModel.status === "binding" || viewModel.status === "refreshing";
+  const busy =
+    viewModel.status === "binding" ||
+    viewModel.status === "initializing" ||
+    viewModel.status === "refreshing";
 
   return (
     <section className={`project-workbench-bar is-${viewModel.status}`} aria-label="Project Workbench">

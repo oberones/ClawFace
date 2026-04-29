@@ -4,6 +4,7 @@ export type WorkbenchStatus =
   | "unavailable"
   | "unbound"
   | "binding"
+  | "initializing"
   | "refreshing"
   | "ready"
   | "missing"
@@ -146,6 +147,7 @@ export type ProjectSnapshot = {
 };
 
 export type GuidedWorkbenchActionId =
+  | "init"
   | "specify"
   | "clarify"
   | "plan"
@@ -220,6 +222,17 @@ export type ProjectWorkbenchContextSummaryItem = {
   tone: "normal" | "warning" | "muted";
 };
 
+export type ProjectWorkbenchNotice = {
+  id: string;
+  title: string;
+  message: string;
+  detail: string | null;
+  tone: "error" | "warning" | "success";
+  actionLabel: string;
+  cancelLabel?: string;
+  confirmAction?: "init-speckit" | null;
+};
+
 export type ProjectWorkbenchViewModel = {
   sessionKey: string | null;
   status: WorkbenchStatus;
@@ -241,6 +254,7 @@ export type ProjectWorkbenchViewModel = {
   githubLinkage: GitHubLinkage | null;
   errorMessage: string | null;
   warningMessage: string | null;
+  notice: ProjectWorkbenchNotice | null;
 };
 
 export type ProjectWorkbenchController = {
@@ -250,6 +264,9 @@ export type ProjectWorkbenchController = {
   refreshProject: () => Promise<void>;
   selectWorkItem: (workItemId: string | null) => void;
   startGuidedAction: (actionId: GuidedWorkbenchActionId) => void;
+  confirmInitSpeckit: () => Promise<void>;
+  cancelInitSpeckit: () => void;
+  dismissNotice: () => void;
 };
 
 export type SelectProjectFolderResult =
@@ -269,6 +286,23 @@ export type InspectProjectFolderRequest = {
   includeContent?: boolean;
   maxFileBytes?: number;
   maxArtifacts?: number;
+};
+
+export type InitSpeckitProjectRequest = {
+  path: string;
+};
+
+export type InitSpeckitProjectResult = {
+  ok: boolean;
+  projectPath: string;
+  cwd: string;
+  command: string[];
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  startedAt: number;
+  completedAt: number;
+  error: string | null;
 };
 
 export type RawGitInspection = {

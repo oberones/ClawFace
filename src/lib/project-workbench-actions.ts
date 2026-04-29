@@ -14,6 +14,8 @@ type BuildGuidedActionsParams = {
   projectPath: string | null;
   artifacts: SpeckitArtifact[];
   activeWorkItemId: string | null;
+  speckitInitialized?: boolean;
+  initAvailable?: boolean;
   requestText?: string | null;
   assistedRunsAvailable?: boolean;
 };
@@ -60,6 +62,7 @@ export function buildGuidedWorkbenchActions(params: BuildGuidedActionsParams): G
   const nonTrivial = classifyDevelopmentRequest(params.requestText) === "non-trivial";
   if (!available) {
     return [
+      disabledAction("init", "Init", "Bind an available project first."),
       disabledAction("specify", "Specify", "Bind an available project first."),
       disabledAction("clarify", "Clarify", "Bind an available project first."),
       disabledAction("plan", "Plan", "Bind an available project first."),
@@ -75,12 +78,28 @@ export function buildGuidedWorkbenchActions(params: BuildGuidedActionsParams): G
   const hasPlan = hasArtifact(params.artifacts, "plan");
   const hasTasks = hasArtifact(params.artifacts, "tasks");
   const activeWorkSelected = Boolean(params.activeWorkItemId);
+  const speckitInitialized = params.speckitInitialized === true;
+  const initDisabledReason = !params.initAvailable
+    ? "Spec Kit init requires the desktop app."
+    : speckitInitialized
+      ? "Spec Kit already initialized."
+      : null;
   const recommendSpecify = nonTrivial && !hasSpec;
   const recommendClarify = hasSpec && !hasPlan;
   const recommendPlan = hasSpec && !hasPlan;
   const recommendTasks = hasPlan && !hasTasks;
   const canPreparePrompt = !disabledForConnection;
   return [
+    {
+      id: "init",
+      label: "Init",
+      enabled: !initDisabledReason,
+      disabledReason: initDisabledReason,
+      recommended: !speckitInitialized,
+      promptTemplate: "",
+      requiresActiveArtifact: false,
+      requiresConfirmation: true,
+    },
     {
       id: "specify",
       label: "Specify",
@@ -180,7 +199,11 @@ export function buildGuidedActionIntent(params: {
   snapshot: ProjectSnapshot | null;
   activeWorkItem: SpeckitArtifact | SpeckitTaskRef | null;
 }): GuidedActionIntent {
-  const actionPrefix = params.actionId === "github" ? "Review GitHub linkage" : `/speckit.${params.actionId}`;
+  const actionPrefix = params.actionId === "github"
+    ? "Review GitHub linkage"
+    : params.actionId === "init"
+      ? "Initialize Spec Kit"
+      : `/speckit.${params.actionId}`;
   const activeWork = describeWorkItem(params.activeWorkItem);
   const artifactLines = params.snapshot?.speckit.artifacts.slice(0, 8).map((artifact) =>
     `- ${artifact.artifactType}: ${artifact.path} (${artifact.readiness})`
@@ -198,6 +221,6 @@ export function buildGuidedActionIntent(params: {
     projectPath: params.projectPath,
     activeWorkItemId: params.activeWorkItem && "id" in params.activeWorkItem ? params.activeWorkItem.id : null,
     prompt,
-    requiresConfirmation: params.actionId === "implement" || params.actionId === "github",
+    requiresConfirmation: params.actionId === "init" || params.actionId === "implement" || params.actionId === "github",
   };
 }

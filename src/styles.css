@@ -6745,6 +6745,7 @@ body::before {
 }
 
 .project-workbench-bar.is-refreshing .project-workbench-status-dot,
+.project-workbench-bar.is-initializing .project-workbench-status-dot,
 .project-workbench-bar.is-binding .project-workbench-status-dot {
   background: #d6a141;
   box-shadow: 0 0 0 4px rgba(214, 161, 65, 0.16);
@@ -6805,6 +6806,37 @@ body::before {
 .project-workbench-warning {
   margin-top: 3px;
   color: #9a6a1f;
+}
+
+.project-workbench-notice-modal {
+  gap: 14px;
+}
+
+.project-workbench-notice-modal.is-error {
+  border-color: color-mix(in srgb, #c98774 54%, var(--claw-border-strong));
+}
+
+.project-workbench-notice-modal.is-success {
+  border-color: color-mix(in srgb, #4f9a7e 54%, var(--claw-border-strong));
+}
+
+.project-workbench-notice-message {
+  color: var(--claw-text-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.project-workbench-notice-detail {
+  overflow: auto;
+  max-height: 220px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb, var(--claw-border) 84%, white);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--claw-bg-elevated) 76%, var(--claw-surface));
+  color: var(--claw-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: pre-wrap;
 }
 
 .project-workbench-pill {

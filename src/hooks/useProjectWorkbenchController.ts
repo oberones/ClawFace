@@ -23,6 +23,7 @@ import type {
   AssistedRun,
   GuidedWorkbenchActionId,
   ProjectBinding,
+  ProjectWorkbenchNotice,
   ProjectSnapshot,
   ProjectWorkbenchController,
   ProjectWorkbenchViewModel,
@@ -36,6 +37,12 @@ type UseProjectWorkbenchControllerParams = {
 
 type SnapshotBySession = Record<string, ProjectSnapshot>;
 type ErrorBySession = Record<string, string | null>;
+type PendingInitRequest = {
+  sessionKey: string;
+  projectPath: string;
+  displayName: string;
+  activeWorkItemId: string | null;
+};
 
 function hasDesktopWorkbenchBridge(): boolean {
   return Boolean(
@@ -44,11 +51,61 @@ function hasDesktopWorkbenchBridge(): boolean {
   );
 }
 
+function hasDesktopSpeckitInitBridge(): boolean {
+  return Boolean(window.desktopInfo?.initSpeckitProject);
+}
+
 function createRunId(): string {
   const randomUUID = globalThis.crypto?.randomUUID;
   return typeof randomUUID === "function"
     ? randomUUID.call(globalThis.crypto)
     : `run-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function createNotice(params: Omit<ProjectWorkbenchNotice, "id" | "actionLabel"> & {
+  actionLabel?: string;
+}): ProjectWorkbenchNotice {
+  return {
+    ...params,
+    id: `project-workbench-notice-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    actionLabel: params.actionLabel ?? "OK",
+    confirmAction: params.confirmAction ?? null,
+  };
+}
+
+function errorToMessage(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
+function summarizeCommandOutput(stdout: string, stderr: string, maxChars = 1200): string | null {
+  const combined = [stderr.trim(), stdout.trim()].filter(Boolean).join("\n\n");
+  if (!combined) {
+    return null;
+  }
+  return combined.length > maxChars ? `...${combined.slice(combined.length - maxChars)}` : combined;
+}
+
+function buildInitResultDetail(params: {
+  cwd: string;
+  command: string[];
+  exitCode: number | null;
+  stdout: string;
+  stderr: string;
+  error: string | null;
+}): string {
+  const lines = [
+    `cwd: ${params.cwd}`,
+    `command: ${params.command.join(" ")}`,
+    `exit: ${params.exitCode ?? "n/a"}`,
+  ];
+  if (params.error) {
+    lines.push(`error: ${params.error}`);
+  }
+  const output = summarizeCommandOutput(params.stdout, params.stderr);
+  if (output) {
+    lines.push("", output);
+  }
+  return lines.join("\n");
 }
 
 function collectValidationCommands(snapshot: ProjectSnapshot | null): string[] {
@@ -93,7 +150,10 @@ export function useProjectWorkbenchController(
   const [errorsBySession, setErrorsBySession] = useState<ErrorBySession>({});
   const [loadingSessionKey, setLoadingSessionKey] = useState<string | null>(null);
   const [bindingSessionKey, setBindingSessionKey] = useState<string | null>(null);
+  const [initializingSessionKey, setInitializingSessionKey] = useState<string | null>(null);
   const [activeRun, setActiveRun] = useState<AssistedRun | null>(null);
+  const [notice, setNotice] = useState<ProjectWorkbenchNotice | null>(null);
+  const [pendingInitRequest, setPendingInitRequest] = useState<PendingInitRequest | null>(null);
 
   const sessionKey = params.selectedSessionKey?.trim() || null;
   const binding = useMemo(
@@ -103,6 +163,7 @@ export function useProjectWorkbenchController(
   const snapshot = sessionKey ? snapshotsBySession[sessionKey] ?? null : null;
   const errorMessage = sessionKey ? errorsBySession[sessionKey] ?? null : null;
   const desktopBridgeAvailable = hasDesktopWorkbenchBridge();
+  const desktopInitAvailable = hasDesktopSpeckitInitBridge();
 
   const commitBindings = useCallback((
     updater: (current: StoredProjectWorkbenchBindingsV1) => StoredProjectWorkbenchBindingsV1,
@@ -176,21 +237,26 @@ export function useProjectWorkbenchController(
       !window.desktopInfo?.selectProjectFolder ||
       !window.desktopInfo.inspectProjectFolder
     ) {
-      setErrorsBySession((prev) => ({
-        ...prev,
-        [sessionKey]: "Project folder binding is available only in the desktop app.",
+      setNotice(createNotice({
+        title: "Project binding unavailable",
+        message: "Project folder binding is available only in the desktop app.",
+        detail: null,
+        tone: "error",
       }));
       return;
     }
     setBindingSessionKey(sessionKey);
     setErrorsBySession((prev) => ({ ...prev, [sessionKey]: null }));
+    setNotice(null);
     try {
       const result = await window.desktopInfo.selectProjectFolder();
       if (!result.ok) {
         if (!result.cancelled) {
-          setErrorsBySession((prev) => ({
-            ...prev,
-            [sessionKey]: result.error ?? "Unable to select project folder.",
+          setNotice(createNotice({
+            title: "Project not bound",
+            message: result.error ?? "Unable to select project folder.",
+            detail: null,
+            tone: "error",
           }));
         }
         return;
@@ -202,9 +268,11 @@ export function useProjectWorkbenchController(
         maxArtifacts: 200,
       });
       if (!inspection.ok) {
-        setErrorsBySession((prev) => ({
-          ...prev,
-          [sessionKey]: `Project not bound: ${inspection.error}`,
+        setNotice(createNotice({
+          title: "Project not bound",
+          message: inspection.error,
+          detail: result.path,
+          tone: "error",
         }));
         return;
       }
@@ -222,6 +290,13 @@ export function useProjectWorkbenchController(
           lastRefreshAt: nextSnapshot.capturedAt,
         });
       });
+    } catch (err) {
+      setNotice(createNotice({
+        title: "Project not bound",
+        message: errorToMessage(err),
+        detail: null,
+        tone: "error",
+      }));
     } finally {
       setBindingSessionKey((current) => current === sessionKey ? null : current);
     }
@@ -243,6 +318,9 @@ export function useProjectWorkbenchController(
       return next;
     });
     setActiveRun((current) => current?.sessionKey === sessionKey ? null : current);
+    setPendingInitRequest((current) => current?.sessionKey === sessionKey ? null : current);
+    setNotice((current) => current?.confirmAction === "init-speckit" ? null : current);
+    setInitializingSessionKey((current) => current === sessionKey ? null : current);
   }, [commitBindings, sessionKey]);
 
   const refreshProject = useCallback(async () => {
@@ -266,6 +344,10 @@ export function useProjectWorkbenchController(
     [binding?.activeWorkItemId, snapshot?.speckit.artifacts],
   );
 
+  const speckitInitialized = Boolean(
+    snapshot?.speckit.hasSpecifyDirectory && snapshot.speckit.constitutionPath,
+  );
+
   const guidedActions = useMemo(() =>
     buildGuidedWorkbenchActions({
       connected: params.connected,
@@ -273,6 +355,8 @@ export function useProjectWorkbenchController(
         ? "unavailable"
         : bindingSessionKey === sessionKey
           ? "binding"
+          : initializingSessionKey === sessionKey
+            ? "initializing"
           : loadingSessionKey === sessionKey
             ? "refreshing"
             : errorMessage
@@ -289,16 +373,21 @@ export function useProjectWorkbenchController(
       projectPath: binding?.projectPath ?? null,
       artifacts: snapshot?.speckit.artifacts ?? [],
       activeWorkItemId: binding?.activeWorkItemId ?? null,
+      speckitInitialized,
+      initAvailable: desktopInitAvailable,
       assistedRunsAvailable: true,
     }),
   [
     binding,
     bindingSessionKey,
+    desktopInitAvailable,
     errorMessage,
+    initializingSessionKey,
     loadingSessionKey,
     params.connected,
     sessionKey,
     snapshot,
+    speckitInitialized,
   ]);
 
   const startGuidedAction = useCallback((actionId: GuidedWorkbenchActionId) => {
@@ -307,6 +396,24 @@ export function useProjectWorkbenchController(
     }
     const action = guidedActions.find((item) => item.id === actionId);
     if (!action || !action.enabled) {
+      return;
+    }
+    if (actionId === "init") {
+      setPendingInitRequest({
+        sessionKey: binding.sessionKey,
+        projectPath: binding.projectPath,
+        displayName: binding.displayName,
+        activeWorkItemId: binding.activeWorkItemId,
+      });
+      setNotice(createNotice({
+        title: "Initialize Spec Kit?",
+        message: "This will merge Spec Kit files into the bound project using the GitHub Copilot integration. Because existing projects are usually not empty, ClawFace will run Spec Kit with --force after you confirm.",
+        detail: `specify init --here --force --integration copilot\n${binding.projectPath}`,
+        tone: "warning",
+        actionLabel: "Initialize",
+        cancelLabel: "Cancel",
+        confirmAction: "init-speckit",
+      }));
       return;
     }
     const intent = buildGuidedActionIntent({
@@ -332,12 +439,85 @@ export function useProjectWorkbenchController(
     }
   }, [activeWorkItem, binding, guidedActions, params, snapshot]);
 
+  const confirmInitSpeckit = useCallback(async () => {
+    const request = pendingInitRequest;
+    if (!request) {
+      setNotice(null);
+      return;
+    }
+    if (!window.desktopInfo?.initSpeckitProject) {
+      setNotice(createNotice({
+        title: "Spec Kit init unavailable",
+        message: "Spec Kit initialization is available only in the desktop app.",
+        detail: null,
+        tone: "error",
+      }));
+      return;
+    }
+    setNotice(null);
+    setPendingInitRequest(null);
+    setInitializingSessionKey(request.sessionKey);
+    try {
+      const result = await window.desktopInfo.initSpeckitProject({
+        path: request.projectPath,
+      });
+      if (result.ok) {
+        await refreshBinding({
+          sessionKey: request.sessionKey,
+          projectPath: request.projectPath,
+          displayName: request.displayName,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          lastRefreshAt: null,
+          availability: "available",
+          activeWorkItemId: request.activeWorkItemId,
+        });
+        setNotice(createNotice({
+          title: "Spec Kit initialized",
+          message: "Spec Kit was initialized in the bound project and the Workbench snapshot was refreshed.",
+          detail: buildInitResultDetail(result),
+          tone: "success",
+        }));
+        return;
+      }
+      setNotice(createNotice({
+        title: "Spec Kit init failed",
+        message: result.error ?? "Spec Kit initialization failed.",
+        detail: buildInitResultDetail(result),
+        tone: "error",
+      }));
+    } catch (err) {
+      setNotice(createNotice({
+        title: "Spec Kit init failed",
+        message: errorToMessage(err),
+        detail: request.projectPath,
+        tone: "error",
+      }));
+    } finally {
+      setInitializingSessionKey((current) =>
+        current === request.sessionKey ? null : current
+      );
+    }
+  }, [pendingInitRequest, refreshBinding]);
+
+  const cancelInitSpeckit = useCallback(() => {
+    setPendingInitRequest(null);
+    setNotice(null);
+  }, []);
+
+  const dismissNotice = useCallback(() => {
+    setPendingInitRequest(null);
+    setNotice(null);
+  }, []);
+
   const status = !sessionKey
     ? "unavailable"
     : !desktopBridgeAvailable
       ? "unavailable"
       : bindingSessionKey === sessionKey
         ? "binding"
+        : initializingSessionKey === sessionKey
+          ? "initializing"
         : loadingSessionKey === sessionKey
           ? "refreshing"
           : errorMessage
@@ -380,6 +560,7 @@ export function useProjectWorkbenchController(
     githubLinkage,
     errorMessage: errorMessage ?? (!desktopBridgeAvailable ? "Desktop project inspection is unavailable in this runtime." : null),
     warningMessage: snapshot?.availability === "available" ? snapshot.openClawAccess?.warning ?? null : null,
+    notice,
   };
 
   return {
@@ -389,5 +570,8 @@ export function useProjectWorkbenchController(
     refreshProject,
     selectWorkItem,
     startGuidedAction,
+    confirmInitSpeckit,
+    cancelInitSpeckit,
+    dismissNotice,
   };
 }
